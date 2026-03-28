@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview Simulator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: linear-gradient(135deg, #ff7a18, #ffb347);
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --card-bg: white;
+            --btn-bg: #ff6a00;
+            --btn-hover: #e55e00;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --border-radius: 16px;
+            --transition: all 0.3s ease;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #f4f4f4;
+            --card-bg: #1e1e1e;
+            --shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        /* Top Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            background: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: var(--transition);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--primary-bg);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Buttons */
+        button {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 0.8rem 1.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--primary-bg);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 106, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 106, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 106, 0, 0.1);
+            color: var(--btn-bg);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 106, 0, 0.2);
+        }
+
+        .btn-icon {
+            padding: 0.6rem;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-bg);
+            border: 1px solid rgba(0,0,0,0.1);
+            color: var(--text-color);
+        }
+
+        [data-theme="dark"] .btn-icon {
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        /* Main Container */
+        main {
+            flex: 1;
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        /* Landing Page */
+        .hero {
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 2rem;
+        }
+
+        .mode-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .mode-btn {
+            background: var(--card-bg);
+            border: 2px solid rgba(255, 106, 0, 0.2);
+            color: var(--text-color);
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .mode-btn:hover, .mode-btn.selected {
+            border-color: var(--btn-bg);
+            background: rgba(255, 106, 0, 0.05);
+            transform: translateY(-5px);
+        }
+        
+        .mode-btn.selected {
+            box-shadow: 0 4px 15px rgba(255, 106, 0, 0.2);
+        }
+
+        /* Interview Screen */
+        .interview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] .interview-header {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--btn-bg);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .question-box h2 {
+            font-size: 1.5rem;
+            line-height: 1.4;
+            margin-bottom: 2rem;
+            color: var(--text-color);
+        }
+
+        .input-area {
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.2);
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 1rem;
+            resize: vertical;
+            transition: var(--transition);
+        }
+
+        [data-theme="dark"] textarea {
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--btn-bg);
+            box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.2);
+        }
+
+        .mic-btn-container {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+        }
+
+        .mic-btn {
+            background: var(--card-bg);
+            color: var(--btn-bg);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,106,0,0.2);
+        }
+
+        .mic-btn.recording {
+            background: var(--danger);
+            color: white;
+            animation: pulse 1.5s infinite;
+            border: none;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+        }
+
+        /* Custom Mode Input */
+        #custom-question-input {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(0,0,0,0.2);
+            background: var(--bg-color);
+            color: var(--text-color);
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+            display: none;
+        }
+        
+        [data-theme="dark"] #custom-question-input {
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        /* Feedback Screen */
+        .feedback-container {
+            text-align: center;
+        }
+
+        .score-box {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 2rem;
+        }
+
+        .score-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(var(--btn-bg) var(--progress), #eee var(--progress));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        [data-theme="dark"] .score-circle {
+            background: conic-gradient(var(--btn-bg) var(--progress), #333 var(--progress));
+        }
+
+        .score-inner {
+            width: 130px;
+            height: 130px;
+            background: var(--card-bg);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-inner h3 {
+            font-size: 2.5rem;
+            color: var(--btn-bg);
+        }
+
+        .score-inner p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .feedback-content {
+            text-align: left;
+            margin-top: 2rem;
+        }
+
+        .feedback-item {
+            background: var(--bg-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--btn-bg);
+        }
+
+        .feedback-item h4 {
+            margin-bottom: 0.5rem;
+            color: var(--btn-bg);
+        }
+
+        /* Dashboard */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            color: var(--btn-bg);
+            margin-bottom: 0.5rem;
+        }
+
+        .chart-container {
+            background: var(--bg-color);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            height: 300px;
+            position: relative;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border-radius: 12px;
+        }
+
+        .history-item {
+            background: var(--bg-color);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-item-details h4 {
+            margin-bottom: 0.3rem;
+        }
+
+        .history-item-details p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .history-score {
+            font-weight: bold;
+            color: var(--btn-bg);
+            font-size: 1.2rem;
+            background: rgba(255,106,0,0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        /* Utilities & Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+
+        /* SVG Icons */
+        svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        @media (max-width: 600px) {
+            .mode-selection {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">🎯 InterviewAI</div>
+        <div class="nav-controls">
+            <button class="btn-icon" id="theme-toggle" title="Toggle Theme">
+                <svg viewBox="0 0 24 24"><path id="theme-icon-path" d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313-12.454z"/></svg>
+            </button>
+            <button class="btn-primary" id="dashboard-btn">Dashboard</button>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Landing View -->
+        <section id="landing-view" class="view active card">
+            <div class="hero">
+                <h1>Ace Your Next Interview</h1>
+                <p>Practice with AI, receive instant feedback, and track your improvement.</p>
+                
+                <h3>Select Interview Mode</h3>
+                <br>
+                <div class="mode-selection">
+                    <button class="mode-btn selected" data-mode="hr">
+                        <span style="font-size: 2rem;">🤝</span>
+                        <strong>HR Interview</strong>
+                        <span style="font-size: 0.8rem; opacity: 0.7;">Behavioral & Soft Skills</span>
+                    </button>
+                    <button class="mode-btn" data-mode="tech">
+                        <span style="font-size: 2rem;">💻</span>
+                        <strong>Technical</strong>
+                        <span style="font-size: 0.8rem; opacity: 0.7;">CS & Programming</span>
+                    </button>
+                    <button class="mode-btn" data-mode="custom">
+                        <span style="font-size: 2rem;">✏️</span>
+                        <strong>Custom</strong>
+                        <span style="font-size: 0.8rem; opacity: 0.7;">Input your own question</span>
+                    </button>
+                </div>
+                
+                <input type="text" id="custom-question-input" placeholder="Type your custom interview question here...">
+                
+                <button class="btn-primary" id="start-btn" style="width: 100%; padding: 1rem; font-size: 1.1rem;">Start Mock Interview</button>
+            </div>
+        </section>
+
+        <!-- Interview View -->
+        <section id="interview-view" class="view card">
+            <div class="interview-header">
+                <div>
+                    <span id="current-mode-badge" style="background: rgba(255,106,0,0.1); color: var(--btn-bg); padding: 0.4rem 0.8rem; border-radius: 20px; font-weight: 600; font-size: 0.9rem;">HR Mode</span>
+                </div>
+                <div class="timer">
+                    <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                    <span id="time-display">01:00</span>
+                </div>
+            </div>
+            
+            <div class="question-box">
+                <h2 id="question-text">Tell me about yourself.</h2>
+            </div>
+            
+            <div class="input-area">
+                <textarea id="answer-input" placeholder="Type your answer here or use the microphone to dictate..."></textarea>
+                <div class="mic-btn-container">
+                    <button class="mic-btn" id="mic-btn" title="Start/Stop Voice Recording">
+                        <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button class="btn-secondary" id="quit-btn">Quit</button>
+                <button class="btn-primary" id="submit-btn" style="min-width: 150px;">Submit Answer</button>
+            </div>
+        </section>
+
+        <!-- Feedback View -->
+        <section id="feedback-view" class="view card">
+            <div class="feedback-container">
+                <h2>AI Evaluation</h2>
+                <p style="opacity:0.7; margin-bottom: 2rem;">Here's how you performed on this question</p>
+                
+                <div class="score-box">
+                    <div class="score-circle" id="score-circle">
+                        <div class="score-inner">
+                            <h3 id="score-text">8.5</h3>
+                            <p>out of 10</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feedback-content">
+                    <div class="feedback-item">
+                        <h4>💬 Feedback</h4>
+                        <p id="feedback-text">Your answer was comprehensive and well-structured. You hit the key points effectively.</p>
+                    </div>
+                    <div class="feedback-item">
+                        <h4>📈 Improvement Tips</h4>
+                        <p id="tips-text">Try to use more specific numbers or metrics to quantify your achievements.</p>
+                    </div>
+                    <div class="feedback-item">
+                        <h4>📊 Analysis Details</h4>
+                        <p id="analysis-text">Keywords found: 5/5. Length: Good. Clarity: High.</p>
+                    </div>
+                </div>
+                
+                <div class="actions" style="margin-top: 2rem;">
+                    <button class="btn-secondary" id="back-home-btn">End Session</button>
+                    <button class="btn-primary" id="next-q-btn">Next Question</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard View -->
+        <section id="dashboard-view" class="view card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2>Your Performance</h2>
+                <button class="btn-icon" id="close-dash-btn" title="Close"><svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3 id="total-attempts">0</h3>
+                    <p>Total Questions</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="avg-score">0.0</h3>
+                    <p>Average Score</p>
+                </div>
+            </div>
+
+            <h3>Score Trend</h3>
+            <div class="chart-container">
+                <canvas id="progress-chart"></canvas>
+            </div>
+
+            <h3>Recent History</h3>
+            <div class="history-list" id="history-container">
+                <!-- History items injected via JS -->
+            </div>
+            
+            <button class="btn-secondary" id="clear-data-btn" style="width: 100%; margin-top: 1rem;">Clear All History</button>
+        </section>
+    </main>
+
+    <script>
+        // --- DATA ---
+        const hrQuestions = [
+            "Tell me about yourself.",
+            "What do you consider to be your greatest strength?",
+            "What is your greatest weakness?",
+            "Why do you want to work for our company?",
+            "Describe a challenging situation you overcame at work.",
+            "Where do you see yourself in 5 years?",
+            "Why should we hire you over other candidates?",
+            "Tell me about a time you made a mistake and how you handled it.",
+            "How do you prioritize your work when you have multiple deadlines?",
+            "What are your salary expectations?"
+        ];
+
+        const techQuestions = [
+            "Explain the difference between let, const, and var in JavaScript.",
+            "What is a RESTful API? Explain its key principles.",
+            "Explain the concept of Object-Oriented Programming (OOP) and its core principles.",
+            "What are the main differences between SQL and NoSQL databases?",
+            "How do you optimize a web application for performance and speed?",
+            "Explain what closures are in JavaScript with an example.",
+            "What is the Virtual DOM, and why is it used in libraries like React?",
+            "Describe the MVC (Model-View-Controller) architectural pattern.",
+            "Explain time complexity and Big O notation with an example.",
+            "How does Git version control work? Explain branch and merge."
+        ];
+
+        // --- STATE ---
+        let currentMode = 'hr';
+        let customQuestion = '';
+        let currentQuestion = '';
+        let timeLeft = 60;
+        let timerInterval = null;
+        let isRecording = false;
+        let history = JSON.parse(localStorage.getItem('ai_interview_history')) || [];
+        let recognition = null;
+
+        // --- DOM ELEMENTS ---
+        const views = document.querySelectorAll('.view');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const customQInput = document.getElementById('custom-question-input');
+        const startBtn = document.getElementById('start-btn');
+        const dashboardBtn = document.getElementById('dashboard-btn');
+        const closeDashBtn = document.getElementById('close-dash-btn');
+        const themeToggle = document.getElementById('theme-toggle');
+        
+        // Interview View Elements
+        const currentModeBadge = document.getElementById('current-mode-badge');
+        const timeDisplay = document.getElementById('time-display');
+        const questionText = document.getElementById('question-text');
+        const answerInput = document.getElementById('answer-input');
+        const micBtn = document.getElementById('mic-btn');
+        const quitBtn = document.getElementById('quit-btn');
+        const submitBtn = document.getElementById('submit-btn');
+
+        // Feedback View Elements
+        const scoreText = document.getElementById('score-text');
+        const scoreCircle = document.getElementById('score-circle');
+        const feedbackText = document.getElementById('feedback-text');
+        const tipsText = document.getElementById('tips-text');
+        const analysisText = document.getElementById('analysis-text');
+        const nextQBtn = document.getElementById('next-q-btn');
+        const backHomeBtn = document.getElementById('back-home-btn');
+
+        // Dashboard View Elements
+        const totalAttemptsEl = document.getElementById('total-attempts');
+        const avgScoreEl = document.getElementById('avg-score');
+        const historyContainer = document.getElementById('history-container');
+        const canvas = document.getElementById('progress-chart');
+        const clearDataBtn = document.getElementById('clear-data-btn');
+
+        // --- INIT THEME ---
+        const initTheme = () => {
+            const isDark = localStorage.getItem('theme') === 'dark';
+            if (isDark) {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+        };
+        initTheme();
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                document.body.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // --- NAVIGATION ---
+        function showView(viewId) {
+            views.forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        dashboardBtn.addEventListener('click', () => {
+            updateDashboard();
+            showView('dashboard-view');
+        });
+
+        closeDashBtn.addEventListener('click', () => {
+            showView('landing-view');
+        });
+
+        // --- LANDING LOGIC ---
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeBtns.forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                currentMode = btn.getAttribute('data-mode');
+                
+                if (currentMode === 'custom') {
+                    customQInput.style.display = 'block';
+                } else {
+                    customQInput.style.display = 'none';
+                }
+            });
+        });
+
+        startBtn.addEventListener('click', () => {
+            if (currentMode === 'custom') {
+                customQuestion = customQInput.value.trim();
+                if (!customQuestion) {
+                    alert('Please enter a custom question.');
+                    return;
+                }
+                currentQuestion = customQuestion;
+            } else {
+                const qList = currentMode === 'hr' ? hrQuestions : techQuestions;
+                currentQuestion = qList[Math.floor(Math.random() * qList.length)];
+            }
+
+            startInterview();
+        });
+
+        // --- INTERVIEW LOGIC ---
+        function startInterview() {
+            currentModeBadge.textContent = currentMode.toUpperCase() + ' MODE';
+            questionText.textContent = currentQuestion;
+            answerInput.value = '';
+            
+            showView('interview-view');
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 60;
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitAnswer();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const s = (timeLeft % 60).toString().padStart(2, '0');
+            timeDisplay.textContent = `${m}:${s}`;
+            
+            if (timeLeft < 10) {
+                timeDisplay.style.color = 'var(--danger)';
+            } else {
+                timeDisplay.style.color = 'var(--btn-bg)';
+            }
+        }
+
+        quitBtn.addEventListener('click', () => {
+            clearInterval(timerInterval);
+            if (isRecording) stopRecording();
+            showView('landing-view');
+        });
+
+        submitBtn.addEventListener('click', () => {
+            submitAnswer();
+        });
+
+        // --- SPEECH RECOGNITION ---
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRec();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+
+            recognition.onresult = (event) => {
+                let finalTranscript = '';
+                let interimTranscript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+                
+                // Append final sentences and show interim
+                if (finalTranscript) {
+                    const currentVal = answerInput.value;
+                    answerInput.value = currentVal ? currentVal + ' ' + finalTranscript : finalTranscript;
+                }
+            };
+
+            recognition.onerror = (e) => {
+                console.error("Speech Rec Error:", e);
+                stopRecording();
+            };
+            
+            recognition.onend = () => {
+                if (isRecording) {
+                    // auto restart if it stopped unexpectedly while recording state is true
+                    recognition.start();
+                }
+            };
+
+        } else {
+            micBtn.style.display = 'none'; // hide if not supported
+        }
+
+        micBtn.addEventListener('click', () => {
+            if (!recognition) return;
+            
+            if (!isRecording) {
+                recognition.start();
+                isRecording = true;
+                micBtn.classList.add('recording');
+            } else {
+                stopRecording();
+            }
+        });
+
+        function stopRecording() {
+            if (!recognition) return;
+            isRecording = false;
+            recognition.stop();
+            micBtn.classList.remove('recording');
+        }
+
+        // --- AI EVALUATION (SIMULATION) ---
+        function submitAnswer() {
+            clearInterval(timerInterval);
+            if (isRecording) stopRecording();
+            
+            const answer = answerInput.value.trim();
+            if (!answer) {
+                alert("Please provide an answer before submitting.");
+                return;
+            }
+
+            // Simulate loading state (optional, just transition directly for speed)
+            evaluateAnswer(answer);
+        }
+
+        function evaluateAnswer(answer) {
+            const wordCount = answer.split(' ').filter(w => w.length > 0).length;
+            
+            let score = 5;
+            let fb = "";
+            let tips = "";
+            
+            // Basic length evaluation
+            if (wordCount < 10) {
+                score = 3;
+                fb = "Your answer was far too brief.";
+                tips = "Elaborate more on your points. Use the STAR method (Situation, Task, Action, Result) for behavioral questions.";
+            } else if (wordCount < 30) {
+                score = 6;
+                fb = "Good start, but lacks depth.";
+                tips = "Try to provide specific examples from your past experience to back up your claims.";
+            } else if (wordCount > 120) {
+                score = 8;
+                fb = "Very detailed and comprehensive answer.";
+                tips = "Great detail! Make sure you stay concise and don't ramble off-topic.";
+            } else {
+                score = 9;
+                fb = "Excellent length and solid detail.";
+                tips = "Keep up the good pacing. Perhaps sprinkle in a few more quantifiable metrics.";
+            }
+
+            // Keyword analysis (simulated based on typical positive words)
+            const positiveKeywords = ['team', 'lead', 'result', 'success', 'problem', 'solution', 'agile', 'experience', 'learn', 'improve', 'scalable', 'optimize'];
+            let foundKeywords = 0;
+            positiveKeywords.forEach(kw => {
+                if (answer.toLowerCase().includes(kw)) foundKeywords++;
+            });
+
+            if (foundKeywords >= 3) {
+                score = Math.min(10, score + 1);
+                fb += " You used strong industry terminology.";
+            }
+
+            // Randomize score a tiny bit for variety
+            score = Math.min(10, score + (Math.random() * 0.8 - 0.4)).toFixed(1);
+
+            // Save to history
+            const attempt = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString(),
+                mode: currentMode,
+                question: currentQuestion,
+                score: parseFloat(score),
+                feedback: fb,
+                tips: tips
+            };
+            history.unshift(attempt);
+            localStorage.setItem('ai_interview_history', JSON.stringify(history));
+
+            displayFeedback(attempt);
+        }
+
+        // --- FEEDBACK LOGIC ---
+        function displayFeedback(attempt) {
+            scoreText.textContent = attempt.score;
+            
+            // Calculate gradient percentage (0 to 360deg based on % of 10)
+            const percentage = (attempt.score / 10) * 100;
+            scoreCircle.style.setProperty('--progress', `${percentage}%`);
+            
+            // Adjust color based on score
+            let color = 'var(--btn-bg)';
+            if(attempt.score < 5) color = 'var(--danger)';
+            else if(attempt.score < 7) color = 'var(--warning)';
+            else color = 'var(--success)';
+            
+            scoreCircle.style.background = `conic-gradient(${color} var(--progress), ${document.body.getAttribute('data-theme') === 'dark' ? '#333' : '#eee'} var(--progress))`;
+            scoreText.style.color = color;
+
+            feedbackText.textContent = attempt.feedback;
+            tipsText.textContent = attempt.tips;
+            
+            const words = answerInput.value.split(' ').filter(w => w.length > 0).length;
+            analysisText.textContent = `Word Count: ${words} | Target duration: ${60 - timeLeft}s | Clarity: Good`;
+
+            showView('feedback-view');
+        }
+
+        nextQBtn.addEventListener('click', () => {
+            // Generate next random question
+            if (currentMode === 'custom') {
+               showView('landing-view'); // Custom mode back to home since they need to type a new one
+            } else {
+                const qList = currentMode === 'hr' ? hrQuestions : techQuestions;
+                currentQuestion = qList[Math.floor(Math.random() * qList.length)];
+                startInterview();
+            }
+        });
+
+        backHomeBtn.addEventListener('click', () => {
+            showView('landing-view');
+        });
+
+        // --- DASHBOARD LOGIC ---
+        function updateDashboard() {
+            totalAttemptsEl.textContent = history.length;
+            
+            if (history.length > 0) {
+                const sum = history.reduce((acc, curr) => acc + curr.score, 0);
+                avgScoreEl.textContent = (sum / history.length).toFixed(1);
+            } else {
+                avgScoreEl.textContent = '0.0';
+            }
+
+            renderHistoryList();
+            renderChart();
+        }
+
+        function renderHistoryList() {
+            historyContainer.innerHTML = '';
+            if (history.length === 0) {
+                historyContainer.innerHTML = '<p style="text-align:center; padding: 2rem; opacity: 0.5;">No history found. Complete an interview first!</p>';
+                return;
+            }
+
+            history.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'history-item';
+                el.innerHTML = `
+                    <div class="history-item-details">
+                        <span style="font-size: 0.8rem; opacity:0.7; font-weight:bold; text-transform:uppercase;">${item.mode} • ${item.date}</span>
+                        <h4>${item.question}</h4>
+                        <p>${item.feedback}</p>
+                    </div>
+                    <div class="history-score">${item.score}</div>
+                `;
+                historyContainer.appendChild(el);
+            });
+        }
+
+        // Simple Canvas Chart logic without external libraries
+        function renderChart() {
+            const ctx = canvas.getContext('2d');
+            const data = history.slice().reverse(); // Show chronological order
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Set canvas resolution based on container
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            if (data.length === 0) {
+                 ctx.fillStyle = '#999';
+                 ctx.font = '16px Inter';
+                 ctx.textAlign = 'center';
+                 ctx.fillText('Not enough data for chart', canvas.width/2, canvas.height/2);
+                 return;
+            }
+
+            const padding = 40;
+            const chartWidth = canvas.width - (padding * 2);
+            const chartHeight = canvas.height - (padding * 2);
+            const maxScore = 10;
+            
+            // Draw axis
+            ctx.beginPath();
+            ctx.strokeStyle = '#ccc';
+            ctx.lineWidth = 1;
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, canvas.height - padding);
+            ctx.lineTo(canvas.width - padding, canvas.height - padding);
+            ctx.stroke();
+
+            // Setup styling for line
+            ctx.beginPath();
+            ctx.strokeStyle = '#ff6a00';
+            ctx.lineWidth = 3;
+            
+            const points = [];
+
+            // Calculate points
+            data.forEach((item, index) => {
+                const spacing = data.length > 1 ? chartWidth / (data.length - 1) : chartWidth / 2;
+                const x = padding + (data.length > 1 ? (index * spacing) : spacing);
+                const y = (canvas.height - padding) - ((item.score / maxScore) * chartHeight);
+                points.push({x, y, score: item.score});
+                
+                if (index === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Draw points & labels
+            ctx.fillStyle = '#ff6a00';
+            ctx.textAlign = 'center';
+            ctx.font = '12px Inter';
+            
+            points.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                const textColor = document.body.getAttribute('data-theme') === 'dark' ? '#fff' : '#333';
+                ctx.fillStyle = textColor;
+                ctx.fillText(p.score, p.x, p.y - 10);
+                ctx.fillStyle = '#ff6a00'; // Reset for next dot
+            });
+        }
+
+        clearDataBtn.addEventListener('click', () => {
+            if(confirm('Are you sure you want to clear all history?')) {
+                history = [];
+                localStorage.removeItem('ai_interview_history');
+                updateDashboard();
+            }
+        });
+
+        // Handle window resize for canvas redraw
+        window.addEventListener('resize', () => {
+            if (document.getElementById('dashboard-view').classList.contains('active')) {
+                renderChart();
+            }
+        });
+
+    </script>
+</body>
+</html>
